@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Admission Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input[type="text"], input[type="email"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .quiz-section { display: none; margin-top: 20px; }
+        .question { margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .question p { font-weight: bold; font-size: 1.1em; color: #34495e; }
+        .options label { display: block; background: #f9f9f9; padding: 10px; margin: 5px 0; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        .options label:hover { background: #e9ecef; }
+        button { background: #27ae60; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; width: 100%; margin-top: 20px; }
+        button:hover { background: #219150; }
+        #result { display: none; text-align: center; margin-top: 30px; }
+        .correct { color: #27ae60; font-weight: bold; }
+        .wrong { color: #e74c3c; font-weight: bold; }
+        .ans-sheet { text-align: left; background: #f8f9fa; padding: 20px; border-radius: 5px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Biology MCQ Quiz (Guchchho)</h1>
+    
+    <div id="reg-form">
+        <h3>শিক্ষার্থীর তথ্য</h3>
+        <div class="form-group">
+            <label>নাম:</label>
+            <input type="text" id="name" placeholder="আপনার নাম লিখুন" required>
+        </div>
+        <div class="form-group">
+            <label>কলেজ:</label>
+            <input type="text" id="college" placeholder="আপনার কলেজের নাম" required>
+        </div>
+        <div class="form-group">
+            <label>ইমেইল:</label>
+            <input type="email" id="email" placeholder="আপনার ইমেইল" required>
+        </div>
+        <button onclick="startQuiz()">কুইজ শুরু করুন</button>
+    </div>
+
+    <form id="quiz-form" action="https://formspree.io/f/abdullahzoha999@gmail.com" method="POST" class="quiz-section">
+        <input type="hidden" name="Student Name" id="hiddenName">
+        <input type="hidden" name="College" id="hiddenCollege">
+        <input type="hidden" name="Email" id="hiddenEmail">
+        <input type="hidden" name="Score" id="hiddenScore">
+
+        <div id="questions-container"></div>
+        <button type="button" onclick="submitQuiz()">ফলাফল দেখুন এবং সাবমিট করুন</button>
+    </form>
+
+    <div id="result">
+        <h2>আপনার স্কোর: <span id="score-display"></span> / ২০</h2>
+        <p>আপনার তথ্য এবং ফলাফল শিক্ষকের ইমেইলে পাঠানো হয়েছে।</p>
+        <div class="ans-sheet" id="ans-sheet"></div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "১. কোষের শক্তিকেন্দ্র বলা হয়—", options: ["রাইবোজোম", "মাইটোকন্ড্রিয়া", "লাইসোজোম", "গলজি বডি"], correct: 1 },
+        { q: "২. মানুষের দেহে সবচেয়ে বড় গ্রন্থি কোনটি?", options: ["অগ্ন্যাশয়", "পিটুরিটারি", "যকৃত", "থাইরয়েড"], correct: 2 },
+        { q: "৩. DNA-এর পূর্ণরূপ কোনটি?", options: ["Deoxyribo Nuclear Acid", "Deoxyribonucleic Acid", "Dioxyribonucleic Acid", "Deoxyribose Acid"], correct: 1 },
+        { q: "৪. মানুষের স্বাভাবিক ক্রোমোজোম সংখ্যা কত?", options: ["44", "46", "48", "23"], correct: 1 },
+        { q: "৫. রক্তে অক্সিজেন পরিবহনে সরাসরি অংশগ্রহণ করে—", options: ["প্লাজমা", "লিউকোসাইট", "প্লাটিলেট", "হিমোগ্লোবিন"], correct: 3 },
+        { q: "৬. সালোকসংশ্লেষণ ঘটে কোন অঙ্গাণুতে?", options: ["মাইটোকন্ড্রিয়া", "ক্লোরোপ্লাস্ট", "নিউক্লিয়াস", "রাইবোজোম"], correct: 1 },
+        { q: "৭. মানব হৃদপিণ্ডে মোট প্রকোষ্ঠ সংখ্যা—", options: ["২", "৩", "৪", "৫"], correct: 2 },
+        { q: "৮. কোনটি উদ্ভিদের স্থায়ী টিস্যু?", options: ["অ্যাপিকাল মেরিস্টেম", "ক্যাম্বিয়াম", "প্যারেনকাইমা", "মেরিস্টেম"], correct: 2 },
+        { q: "৯. রক্ত জমাট বাঁধতে সাহায্য করে—", options: ["RBC", "WBC", "প্লাটিলেট", "প্লাজমা"], correct: 2 },
+        { q: "১০. জিন মূলত অবস্থিত থাকে—", options: ["সাইটোপ্লাজমে", "নিউক্লিয়াসে", "রাইবোজোমে", "মাইটোকন্ড্রিয়াতে"], correct: 1 },
+        { q: "১১. ইনসুলিন হরমোন নিঃসৃত হয়—", options: ["যকৃত", "থাইরয়েড", "অগ্ন্যাশয়", "অ্যাড্রিনাল"], correct: 2 },
+        { q: "১২. রক্ত জমাট বাঁধার জন্য প্রয়োজনীয় ভিটামিন—", options: ["ভিটামিন A", "ভিটামিন B", "ভিটামিন C", "ভিটামিন K"], correct: 3 },
+        { q: "১৩. ম্যালেরিয়া রোগের জীবাণু কোন শ্রেণিভুক্ত?", options: ["ব্যাকটেরিয়া", "ভাইরাস", "প্রোটোজোয়া", "ছত্রাক"], correct: 2 },
+        { q: "১৪. প্রোটিনের গাঠনিক একক—", options: ["ফ্যাটি এসিড", "অ্যামিনো এসিড", "গ্লুকোজ", "নিউক্লিওটাইড"], correct: 1 },
+        { q: "১৫. উদ্ভিদে পানি পরিবহন করে—", options: ["ফ্লোয়েম", "জাইলেম", "কর্টেক্স", "ক্যাম্বিয়াম"], correct: 1 },
+        { q: "১৬. রক্ত পরিশোধনের প্রধান অঙ্গ—", options: ["যকৃত", "ফুসফুস", "কিডনি", "প্লীহা"], correct: 2 },
+        { q: "১৭. কোনটি যৌন হরমোন?", options: ["ইনসুলিন", "থাইরক্সিন", "টেস্টোস্টেরন", "অ্যাড্রেনালিন"], correct: 2 },
+        { q: "১৮. RNA-তে কোন নাইট্রোজেন বেস থাকে?", options: ["থাইমিন", "অ্যাডিনিন", "সাইটোসিন", "ইউরাসিল"], correct: 3 },
+        { q: "১৯. চোখে আলোর সংবেদনশীল কোষ—", options: ["কর্নিয়া", "লেন্স", "রড ও কোন", "রেটিনা"], correct: 2 },
+        { q: "২০. অটোফ্যাগির সাথে সম্পর্কিত কোষীয় অঙ্গাণু—", options: ["লাইসোজোম", "রাইবোজোম", "গলজি বডি", "সেন্ট্রিয়োল"], correct: 0 }
+    ];
+
+    function startQuiz() {
+        const name = document.getElementById('name').value;
+        const college = document.getElementById('college').value;
+        const email = document.getElementById('email').value;
+
+        if(!name || !college || !email) {
+            alert("সবগুলো তথ্য প্রদান করুন!");
+            return;
+        }
+
+        document.getElementById('hiddenName').value = name;
+        document.getElementById('hiddenCollege').value = college;
+        document.getElementById('hiddenEmail').value = email;
+
+        document.getElementById('reg-form').style.display = 'none';
+        const quizSection = document.getElementById('quiz-form');
+        quizSection.style.display = 'block';
+
+        const container = document.getElementById('questions-container');
+        quizData.forEach((item, index) => {
+            let optionsHTML = '';
+            item.options.forEach((opt, optIdx) => {
+                optionsHTML += `<label><input type="radio" name="q${index}" value="${optIdx}"> ${opt}</label>`;
+            });
+            container.innerHTML += `
+                <div class="question">
+                    <p>${item.q}</p>
+                    <div class="options">${optionsHTML}</div>
+                </div>`;
+        });
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        let ansSheetHTML = '<h3>সঠিক উত্তরপত্র:</h3>';
+
+        quizData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const isCorrect = selected && parseInt(selected.value) === item.correct;
+            if(isCorrect) score++;
+
+            ansSheetHTML += `<p>${item.q}<br> 
+                সঠিক উত্তর: <span class="correct">${item.options[item.correct]}</span> 
+                ${!isCorrect ? `| আপনি দিয়েছেন: <span class="wrong">${selected ? item.options[selected.value] : 'কিছুই না'}</span>` : ''}
+                </p>`;
+        });
+
+        document.getElementById('hiddenScore').value = score;
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('ans-sheet').innerHTML = ansSheetHTML;
+        
+        // Submit via AJAX to Formspree
+        const form = document.getElementById('quiz-form');
+        const formData = new FormData(form);
+        
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+        });
+
+        document.getElementById('quiz-form').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
